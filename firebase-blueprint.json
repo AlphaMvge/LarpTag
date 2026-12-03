@@ -1,0 +1,267 @@
+{
+  "entities": {
+    "PersonaCard": {
+      "title": "PersonaCard",
+      "description": "Public shareable character-dossier intro card created without login and updated via private edit code proof.",
+      "type": "object",
+      "properties": {
+        "cardId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique URL slug or generated ID for the card."
+        },
+        "themeId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "ID of one of the 10 named color themes."
+        },
+        "customPalette": {
+          "type": "array",
+          "description": "Optional 5-hex custom palette override for LarpTag Plus."
+        },
+        "headerFont": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Decorative font family used for poster headers and display titles."
+        },
+        "bodyFont": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "High-legibility or programming font family used for poster body text."
+        },
+        "hasPlusFrame": {
+          "type": "boolean",
+          "description": "Optional collector metallic border finish for LarpTag Plus."
+        },
+        "isListed": {
+          "type": "boolean",
+          "description": "Whether the card appears in the public Community Showcase."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "epithet": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "handleLabel": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "handleValue": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "archetype": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "alignment": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "symbols": {
+          "type": "array",
+          "description": "Up to 5 symbol badges with iconId and label."
+        },
+        "quote": {
+          "type": "string",
+          "maxLength": 220
+        },
+        "portraitDataUrl": {
+          "type": "string",
+          "maxLength": 280000
+        },
+        "portraitFilter": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "personalityIntro": {
+          "type": "string",
+          "maxLength": 320
+        },
+        "personalityTraits": {
+          "type": "array",
+          "description": "Up to 8 personality bullet strings."
+        },
+        "powers": {
+          "type": "array",
+          "description": "Up to 5 signature power entries."
+        },
+        "animalForm": {
+          "type": "object",
+          "description": "Spirit animal name, vibeWords, description, imageDataUrl, and filter."
+        },
+        "strengths": {
+          "type": "array",
+          "description": "Up to 8 strength strings."
+        },
+        "weaknesses": {
+          "type": "array",
+          "description": "Up to 8 weakness strings."
+        },
+        "reputationQuote": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "reputationNote": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "lateNightTitle": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "lateNightItems": {
+          "type": "array",
+          "description": "Up to 4 late-night activity entries."
+        },
+        "playlistGenres": {
+          "type": "array",
+          "description": "Up to 6 music genre strings."
+        },
+        "playlistBlurb": {
+          "type": "string",
+          "maxLength": 220
+        },
+        "scents": {
+          "type": "array",
+          "description": "Up to 5 scent entries."
+        },
+        "inventoryItems": {
+          "type": "array",
+          "description": "Up to 6 pocket inventory entries."
+        },
+        "inventoryNoteTitle": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "inventoryNoteBody": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "summaryParagraphs": {
+          "type": "array",
+          "description": "Up to 3 summary paragraph strings."
+        },
+        "dossierStats": {
+          "type": "object",
+          "description": "Server classification, threat level, friendship level, and custom percentage stat."
+        },
+        "footerQuote": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "cardId",
+        "themeId",
+        "customPalette",
+        "headerFont",
+        "bodyFont",
+        "hasPlusFrame",
+        "isListed",
+        "displayName",
+        "epithet",
+        "handleLabel",
+        "handleValue",
+        "archetype",
+        "alignment",
+        "symbols",
+        "quote",
+        "portraitDataUrl",
+        "portraitFilter",
+        "personalityIntro",
+        "personalityTraits",
+        "powers",
+        "animalForm",
+        "strengths",
+        "weaknesses",
+        "reputationQuote",
+        "reputationNote",
+        "lateNightTitle",
+        "lateNightItems",
+        "playlistGenres",
+        "playlistBlurb",
+        "scents",
+        "inventoryItems",
+        "inventoryNoteTitle",
+        "inventoryNoteBody",
+        "summaryParagraphs",
+        "dossierStats",
+        "footerQuote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CardSecret": {
+      "title": "CardSecret",
+      "description": "Write-only edit-code hash lock document paired 1-to-1 with a PersonaCard. Never readable by clients.",
+      "type": "object",
+      "properties": {
+        "cardId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "editCodeHash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "lastProofHash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "cardId",
+        "editCodeHash",
+        "lastProofHash",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/cards/{cardId}": {
+      "schema": {
+        "$ref": "#/entities/PersonaCard"
+      },
+      "description": "Shareable personal dossier cards. Direct gets allowed by cardId; list queries strictly filtered to isListed == true; updates require atomic proof against /cardSecrets/{cardId}."
+    },
+    "/cardSecrets/{cardId}": {
+      "schema": {
+        "$ref": "#/entities/CardSecret"
+      },
+      "description": "Non-readable SHA-256 edit-code hashes enforcing update authorization without user login."
+    }
+  }
+}

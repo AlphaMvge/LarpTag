@@ -1,0 +1,8 @@
+{
+  "name": "LarpTag",
+  "description": "Interactive personal dossier and RPG-style intro card studio with 10 custom color themes, AI lore assistance, PNG export, and no-login cloud saves.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

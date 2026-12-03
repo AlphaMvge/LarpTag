@@ -1,0 +1,243 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-Deny Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 2 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidSha256Hex(val) {
+      return val is string && val.size() == 64 && val.matches('^[a-f0-9]{64}$');
+    }
+
+    function isValidHexColor(val) {
+      return val is string && val.size() == 7 && val.matches('^#[0-9a-fA-F]{6}$');
+    }
+
+    function isValidCustomPalette(arr) {
+      return arr is list
+        && (
+          arr.size() == 0
+          || (
+            arr.size() == 5
+            && isValidHexColor(arr[0])
+            && isValidHexColor(arr[1])
+            && isValidHexColor(arr[2])
+            && isValidHexColor(arr[3])
+            && isValidHexColor(arr[4])
+          )
+        );
+    }
+
+    function isValidImageSource(val) {
+      return val is string
+        && val.size() <= 280000
+        && (
+          val == ''
+          || val.matches('^/src/assets/images/[a-zA-Z0-9_\\-]+\\.(jpg|jpeg|png|webp)$')
+          || val.matches('^data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$')
+        );
+    }
+
+    function isValidSymbol(item) {
+      return item is map
+        && item.keys().hasAll(['iconId', 'label'])
+        && item.keys().hasOnly(['iconId', 'label'])
+        && item.iconId is string && item.iconId.size() >= 1 && item.iconId.size() <= 40
+        && item.label is string && item.label.size() <= 32;
+    }
+
+    function isValidPower(item) {
+      return item is map
+        && item.keys().hasAll(['iconId', 'title', 'description'])
+        && item.keys().hasOnly(['iconId', 'title', 'description'])
+        && item.iconId is string && item.iconId.size() >= 1 && item.iconId.size() <= 40
+        && item.title is string && item.title.size() <= 60
+        && item.description is string && item.description.size() <= 200;
+    }
+
+    function isValidIconText(item) {
+      return item is map
+        && item.keys().hasAll(['iconId', 'text'])
+        && item.keys().hasOnly(['iconId', 'text'])
+        && item.iconId is string && item.iconId.size() >= 1 && item.iconId.size() <= 40
+        && item.text is string && item.text.size() <= 140;
+    }
+
+    function isValidAnimalForm(af) {
+      return af is map
+        && af.keys().hasAll(['name', 'vibeWords', 'description', 'imageDataUrl', 'filter'])
+        && af.keys().hasOnly(['name', 'vibeWords', 'description', 'imageDataUrl', 'filter'])
+        && af.name is string && af.name.size() <= 48
+        && af.vibeWords is string && af.vibeWords.size() <= 80
+        && af.description is string && af.description.size() <= 240
+        && isValidImageSource(af.imageDataUrl)
+        && af.filter is string && af.filter.size() <= 32;
+    }
+
+    function isValidDossierStats(ds) {
+      return ds is map
+        && ds.keys().hasAll(['classification', 'threatLevel', 'friendshipLevel', 'customStatLabel', 'customStatValue'])
+        && ds.keys().hasOnly(['classification', 'threatLevel', 'friendshipLevel', 'customStatLabel', 'customStatValue'])
+        && ds.classification is string && ds.classification.size() <= 64
+        && ds.threatLevel is string && ds.threatLevel.size() <= 48
+        && ds.friendshipLevel is string && ds.friendshipLevel.size() <= 64
+        && ds.customStatLabel is string && ds.customStatLabel.size() <= 80
+        && ds.customStatValue is string && ds.customStatValue.size() <= 24;
+    }
+
+    function isValidStringList(arr, maxLen, maxItemLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= maxItemLen));
+    }
+
+    function isValidCard(data, cardId) {
+      return data.keys().hasAll([
+        'cardId', 'themeId', 'customPalette', 'headerFont', 'bodyFont', 'hasPlusFrame', 'isListed',
+        'displayName', 'epithet', 'handleLabel', 'handleValue', 'archetype', 'alignment',
+        'symbols', 'quote', 'portraitDataUrl', 'portraitFilter',
+        'personalityIntro', 'personalityTraits', 'powers', 'animalForm',
+        'strengths', 'weaknesses', 'reputationQuote', 'reputationNote',
+        'lateNightTitle', 'lateNightItems', 'playlistGenres', 'playlistBlurb',
+        'scents', 'inventoryItems', 'inventoryNoteTitle', 'inventoryNoteBody',
+        'summaryParagraphs', 'dossierStats', 'footerQuote', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'cardId', 'themeId', 'customPalette', 'headerFont', 'bodyFont', 'hasPlusFrame', 'isListed',
+        'displayName', 'epithet', 'handleLabel', 'handleValue', 'archetype', 'alignment',
+        'symbols', 'quote', 'portraitDataUrl', 'portraitFilter',
+        'personalityIntro', 'personalityTraits', 'powers', 'animalForm',
+        'strengths', 'weaknesses', 'reputationQuote', 'reputationNote',
+        'lateNightTitle', 'lateNightItems', 'playlistGenres', 'playlistBlurb',
+        'scents', 'inventoryItems', 'inventoryNoteTitle', 'inventoryNoteBody',
+        'summaryParagraphs', 'dossierStats', 'footerQuote', 'createdAt', 'updatedAt'
+      ])
+      && data.cardId == cardId
+      && isValidId(data.cardId)
+      && data.themeId is string && data.themeId.size() >= 2 && data.themeId.size() <= 40
+      && isValidCustomPalette(data.customPalette)
+      && data.headerFont is string && data.headerFont.size() >= 1 && data.headerFont.size() <= 64
+      && data.bodyFont is string && data.bodyFont.size() >= 1 && data.bodyFont.size() <= 64
+      && data.hasPlusFrame is bool
+      && data.isListed is bool
+      && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 48
+      && data.epithet is string && data.epithet.size() <= 64
+      && data.handleLabel is string && data.handleLabel.size() <= 32
+      && data.handleValue is string && data.handleValue.size() <= 48
+      && data.archetype is string && data.archetype.size() <= 48
+      && data.alignment is string && data.alignment.size() <= 40
+      && data.symbols is list && data.symbols.size() <= 5 && (data.symbols.size() == 0 || isValidSymbol(data.symbols[0]))
+      && data.quote is string && data.quote.size() <= 220
+      && isValidImageSource(data.portraitDataUrl)
+      && data.portraitFilter is string && data.portraitFilter.size() <= 32
+      && data.personalityIntro is string && data.personalityIntro.size() <= 320
+      && isValidStringList(data.personalityTraits, 8, 120)
+      && data.powers is list && data.powers.size() <= 5 && (data.powers.size() == 0 || isValidPower(data.powers[0]))
+      && isValidAnimalForm(data.animalForm)
+      && isValidStringList(data.strengths, 8, 100)
+      && isValidStringList(data.weaknesses, 8, 100)
+      && data.reputationQuote is string && data.reputationQuote.size() <= 140
+      && data.reputationNote is string && data.reputationNote.size() <= 240
+      && data.lateNightTitle is string && data.lateNightTitle.size() <= 40
+      && data.lateNightItems is list && data.lateNightItems.size() <= 4 && (data.lateNightItems.size() == 0 || isValidIconText(data.lateNightItems[0]))
+      && isValidStringList(data.playlistGenres, 6, 48)
+      && data.playlistBlurb is string && data.playlistBlurb.size() <= 220
+      && data.scents is list && data.scents.size() <= 5 && (data.scents.size() == 0 || isValidIconText(data.scents[0]))
+      && data.inventoryItems is list && data.inventoryItems.size() <= 6 && (data.inventoryItems.size() == 0 || isValidIconText(data.inventoryItems[0]))
+      && data.inventoryNoteTitle is string && data.inventoryNoteTitle.size() <= 48
+      && data.inventoryNoteBody is string && data.inventoryNoteBody.size() <= 180
+      && isValidStringList(data.summaryParagraphs, 3, 420)
+      && isValidDossierStats(data.dossierStats)
+      && data.footerQuote is string && data.footerQuote.size() <= 240
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidCardSecret(data, cardId) {
+      return data.keys().hasAll(['cardId', 'editCodeHash', 'lastProofHash', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['cardId', 'editCodeHash', 'lastProofHash', 'createdAt', 'updatedAt'])
+        && data.cardId == cardId
+        && isValidId(data.cardId)
+        && isValidSha256Hex(data.editCodeHash)
+        && isValidSha256Hex(data.lastProofHash)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Public Cards Collection ---
+    match /cards/{cardId} {
+      // Exact link lookup allowed for any valid card ID
+      allow get: if isValidId(cardId);
+
+      // List queries strictly restricted to cards opted into Community Showcase
+      allow list: if resource.data.isListed == true;
+
+      // Create requires full schema validity, server timestamps, and atomic CardSecret lock creation
+      allow create: if isValidId(cardId)
+        && isValidCard(incoming(), cardId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/cardSecrets/$(cardId));
+
+      // Update requires full schema validity, immutable cardId/createdAt, server timestamp,
+      // and atomic CardSecret proof verification in the same write batch
+      allow update: if isValidId(cardId)
+        && isValidCard(incoming(), cardId)
+        && incoming().cardId == existing().cardId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'themeId', 'customPalette', 'headerFont', 'bodyFont', 'hasPlusFrame', 'isListed',
+          'displayName', 'epithet', 'handleLabel', 'handleValue', 'archetype', 'alignment',
+          'symbols', 'quote', 'portraitDataUrl', 'portraitFilter',
+          'personalityIntro', 'personalityTraits', 'powers', 'animalForm',
+          'strengths', 'weaknesses', 'reputationQuote', 'reputationNote',
+          'lateNightTitle', 'lateNightItems', 'playlistGenres', 'playlistBlurb',
+          'scents', 'inventoryItems', 'inventoryNoteTitle', 'inventoryNoteBody',
+          'summaryParagraphs', 'dossierStats', 'footerQuote', 'updatedAt'
+        ])
+        && getAfter(/databases/$(database)/documents/cardSecrets/$(cardId)).data.lastProofHash
+          == get(/databases/$(database)/documents/cardSecrets/$(cardId)).data.editCodeHash
+        && getAfter(/databases/$(database)/documents/cardSecrets/$(cardId)).data.updatedAt == request.time;
+
+      allow delete: if false;
+    }
+
+    // --- Non-Readable Edit-Code Hash Locks ---
+    match /cardSecrets/{cardId} {
+      allow read, delete: if false;
+
+      allow create: if isValidId(cardId)
+        && isValidCardSecret(incoming(), cardId)
+        && incoming().lastProofHash == incoming().editCodeHash
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/cards/$(cardId));
+
+      allow update: if isValidId(cardId)
+        && isValidCardSecret(incoming(), cardId)
+        && incoming().cardId == existing().cardId
+        && incoming().editCodeHash == existing().editCodeHash
+        && incoming().createdAt == existing().createdAt
+        && incoming().lastProofHash == existing().editCodeHash
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['lastProofHash', 'updatedAt']);
+    }
+  }
+}
