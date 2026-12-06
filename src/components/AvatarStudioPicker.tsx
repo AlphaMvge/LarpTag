@@ -1,4 +1,4 @@
-import { Compass, ImagePlus, Shapes, Sparkles, Upload } from 'lucide-react';
+import { Compass, ImagePlus, Layers, Shapes, Sparkles, Upload } from 'lucide-react';
 import { useState } from 'react';
 import {
   GEOMETRIC_PRESETS,
@@ -6,6 +6,7 @@ import {
   type GeometricPaletteMode,
 } from '../lib/avatarGenerator';
 import type { ThemeDefinition } from '../types/card';
+import { HeroForge2DStage } from './HeroForge2DStage';
 
 export interface CuratedVisualOption {
   id: string;
@@ -23,6 +24,8 @@ interface AvatarStudioPickerProps {
   onSelectSrc: (src: string) => void;
   onUploadFile: (file: File | undefined) => void;
   allowNoImageOption?: boolean;
+  enable2DStage?: boolean;
+  defaultTab?: 'stage2d' | 'gallery' | 'geometry';
 }
 
 const PALETTE_MODES: { id: GeometricPaletteMode; label: string }[] = [
@@ -41,8 +44,12 @@ export function AvatarStudioPicker({
   onSelectSrc,
   onUploadFile,
   allowNoImageOption = true,
+  enable2DStage = true,
+  defaultTab = 'stage2d',
 }: AvatarStudioPickerProps) {
-  const [modeTab, setModeTab] = useState<'gallery' | 'geometry'>('gallery');
+  const [modeTab, setModeTab] = useState<'stage2d' | 'gallery' | 'geometry'>(
+    enable2DStage ? defaultTab : 'gallery',
+  );
   const [paletteMode, setPaletteMode] = useState<GeometricPaletteMode>('theme');
   const [activePresetId, setActivePresetId] = useState<string>('flower-of-life');
   const [customSeed, setCustomSeed] = useState<string>('');
@@ -65,7 +72,7 @@ export function AvatarStudioPicker({
         <div className="flex items-center gap-2">
           <label className="cursor-pointer px-3 py-1.5 text-xs font-medium rounded-lg bg-zinc-900 border border-zinc-700 text-zinc-200 hover:bg-zinc-800 flex items-center gap-1.5 whitespace-nowrap">
             <ImagePlus className="w-3.5 h-3.5" />
-            <span>Upload Image</span>
+            <span>Upload Photo</span>
             <input
               type="file"
               accept="image/*"
@@ -76,35 +83,53 @@ export function AvatarStudioPicker({
         </div>
       </div>
 
-      {/* Mode Tabs: Photos & Art vs Optional Shapes / Sacred Geometry */}
-      <div className="flex items-center gap-1 p-1 bg-zinc-900 border border-zinc-800 rounded-lg">
+      {/* Mode Tabs: 2D Stage Builder | Photos & Studio Art | Shapes & Geometry */}
+      <div
+        className={`grid ${enable2DStage ? 'grid-cols-3' : 'grid-cols-2'} gap-1 p-1 bg-zinc-900 border border-zinc-800 rounded-lg`}
+      >
+        {enable2DStage && (
+          <button
+            type="button"
+            onClick={() => setModeTab('stage2d')}
+            className={`py-1.5 px-2 text-xs font-medium rounded-md transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap ${
+              modeTab === 'stage2d'
+                ? 'bg-white text-zinc-950 font-semibold'
+                : 'text-zinc-400 hover:text-white'
+            }`}
+          >
+            <Layers className="w-3.5 h-3.5" />
+            <span>2D Stage</span>
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setModeTab('gallery')}
-          className={`flex-1 py-1.5 px-2.5 text-xs font-medium rounded-md transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap ${
+          className={`py-1.5 px-2 text-xs font-medium rounded-md transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap ${
             modeTab === 'gallery'
               ? 'bg-white text-zinc-950 font-semibold'
               : 'text-zinc-400 hover:text-white'
           }`}
         >
           <Upload className="w-3.5 h-3.5" />
-          <span>Photos &amp; Studio Art</span>
+          <span>Photos &amp; Art</span>
         </button>
         <button
           type="button"
           onClick={() => setModeTab('geometry')}
-          className={`flex-1 py-1.5 px-2.5 text-xs font-medium rounded-md transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap ${
+          className={`py-1.5 px-2 text-xs font-medium rounded-md transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap ${
             modeTab === 'geometry'
               ? 'bg-white text-zinc-950 font-semibold'
               : 'text-zinc-400 hover:text-white'
           }`}
         >
           <Shapes className="w-3.5 h-3.5" />
-          <span>Shapes &amp; Sacred Geometry</span>
+          <span>Geometry</span>
         </button>
       </div>
 
-      {modeTab === 'gallery' ? (
+      {modeTab === 'stage2d' && enable2DStage ? (
+        <HeroForge2DStage theme={theme} onApplyImageDataUrl={onSelectSrc} />
+      ) : modeTab === 'gallery' ? (
         <div className="space-y-2.5">
           <div className="grid grid-cols-3 gap-2">
             {curatedOptions.map((opt) => {

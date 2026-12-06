@@ -1,6 +1,6 @@
 {
   "name": "LarpTag",
-  "description": "Interactive personal dossier and RPG-style intro card studio with 10 custom color themes, AI lore assistance, PNG export, and no-login cloud saves.",
+  "description": "HeroForge-style 2D character scene builder and one-page digital resume cards for creative, street, gaming, and festival communities.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

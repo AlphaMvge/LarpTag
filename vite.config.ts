@@ -24,7 +24,7 @@ export default defineConfig(() => {
           name: 'LarpTag — Personal Dossier Studio',
           short_name: 'LarpTag',
           description:
-            'Create, theme, save, and share collectible RPG-style intro cards online or offline.',
+            'Create, theme, save, and share 2D character stage & community resume cards online or offline.',
           theme_color: '#0b0d10',
           background_color: '#0b0d10',
           display: 'standalone',

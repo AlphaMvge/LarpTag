@@ -44,28 +44,28 @@ interface GuidedBuilderProps {
 }
 
 const STEPS = [
-  { id: 1, title: 'Theme & Identity', sectionKey: 'identity' },
-  { id: 2, title: 'Art & Quote', sectionKey: 'portrait' },
-  { id: 3, title: 'Personality', sectionKey: 'personality' },
-  { id: 4, title: 'Powers & Rep', sectionKey: 'powers' },
-  { id: 5, title: '4 AM & Vibe', sectionKey: 'latenight' },
-  { id: 6, title: 'Carry & Stats', sectionKey: 'inventory' },
+  { id: 1, title: 'Theme & Intro', sectionKey: 'identity' },
+  { id: 2, title: '2D Stage & Fit', sectionKey: 'portrait' },
+  { id: 3, title: 'Vibe & Quirks', sectionKey: 'personality' },
+  { id: 4, title: 'Skills & Street Rep', sectionKey: 'powers' },
+  { id: 5, title: 'Off-Clock & Taste', sectionKey: 'latenight' },
+  { id: 6, title: 'Pocket Kit & Stats', sectionKey: 'inventory' },
   { id: 7, title: 'Save & Share', sectionKey: null },
 ] as const;
 
-const ALIGNMENT_OPTIONS = [
-  'Chaotic Good',
-  'Chaotic Neutral',
-  'True Neutral',
-  'Neutral Good',
-  'Lawful Neutral',
-  'Lawful Good',
+const CREW_ENERGY_OPTIONS = [
+  'Late-Night Regular',
+  'Host / Connector',
+  'Silent Builder',
+  'Chaos Catalyst',
+  'Chill Anchor',
+  'Solo Drifter',
 ];
 
 const VIBE_STARTERS = [
-  'Late-night graphic designer who runs on iced matcha, listens to synthwave on highway drives, and always carries a pocket film camera.',
-  'Cozy RPG healer in the friend group who remembers everyone’s coffee order, overthinks texts, and bakes sourdough at midnight.',
-  'Quiet strategist who spots every plot twist early, collects vintage vinyl, and turns rainy Sundays into playlist sessions.',
+  'Graffiti writer and Premiere video editor who renders drift edits at 3 AM, keeps fat caps in a backpack, and queues ranked games till dawn.',
+  'LED flow artist and festival camp regular who always shares the good lighter, hunts UK garage sets, and knows every backstage doorway.',
+  'Canyon drifter and late-shift club host who fixes bumpers with zip-ties, runs on cold brew, and turns quiet Tuesdays into road trips.',
 ];
 
 export function GuidedBuilder({
@@ -230,7 +230,7 @@ export function GuidedBuilder({
           const obj = p as { title?: unknown; description?: unknown };
           return {
             iconId: draft.powers[idx]?.iconId || iconPool[idx % iconPool.length],
-            title: typeof obj?.title === 'string' ? obj.title : `Power ${idx + 1}`,
+            title: typeof obj?.title === 'string' ? obj.title : `Trademark ${idx + 1}`,
             description: typeof obj?.description === 'string' ? obj.description : '',
           };
         })
@@ -471,10 +471,10 @@ export function GuidedBuilder({
         <div className="border border-zinc-800 bg-zinc-950 rounded-xl p-4 sm:p-5 space-y-3">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 className="text-sm font-semibold text-white">Auto-Draft Witty Dossier Copy</h2>
+              <h2 className="text-sm font-semibold text-white">Auto-Draft Real Community Resume Copy</h2>
               <p className="text-xs text-zinc-400 mt-0.5">
-                Describe your personality, hobbies, music taste, or quirks in 1–2 sentences and let
-                Gemini draft fun starting copy you can edit freely.
+                Describe what you actually do—editing, spraying, gaming, drifting, flow arts,
+                nightlife, or festival life—and let Gemini draft grounded copy you can edit freely.
               </p>
             </div>
           </div>
@@ -483,7 +483,7 @@ export function GuidedBuilder({
             rows={2}
             value={vibesInput}
             onChange={(e) => setVibesInput(e.target.value)}
-            placeholder="Example: Night-owl designer who drinks too much black coffee, remembers every obscure movie quote, and drives around at 2 AM listening to darkwave."
+            placeholder="Example: Video editor and graffiti writer who cuts drift reels at 3 AM, drinks black iced coffee, and runs comms in Discord lobbies."
             className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-zinc-500"
           />
 
@@ -755,17 +755,18 @@ export function GuidedBuilder({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="text-xs text-zinc-400">Archetype</label>
+                    <label className="text-xs text-zinc-400">Scene / Craft</label>
                     <input
                       type="text"
                       maxLength={48}
                       value={draft.archetype}
                       onChange={(e) => setDraft({ ...draft, archetype: e.target.value })}
+                      placeholder="Video Editor · Graffiti · Flow"
                       className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-zinc-500"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs text-zinc-400">Alignment</label>
+                    <label className="text-xs text-zinc-400">Crew Energy</label>
                     <input
                       type="text"
                       maxLength={40}
@@ -777,7 +778,7 @@ export function GuidedBuilder({
                 </div>
 
                 <div className="flex flex-wrap gap-1.5">
-                  {ALIGNMENT_OPTIONS.map((al) => (
+                  {CREW_ENERGY_OPTIONS.map((al) => (
                     <button
                       key={al}
                       type="button"
@@ -793,10 +794,10 @@ export function GuidedBuilder({
                   ))}
                 </div>
 
-                {/* 5 Symbols */}
+                {/* 5 Passions / Community Pins */}
                 <div className="space-y-2.5 pt-2 border-t border-zinc-800">
                   <label className="text-xs font-semibold text-zinc-200 block">
-                    Your 5 Symbols
+                    5 Community Pins &amp; Passions
                   </label>
                   <div className="space-y-2">
                     {draft.symbols.map((sym, idx) => (
@@ -838,18 +839,20 @@ export function GuidedBuilder({
               </div>
             )}
 
-            {/* STEP 2: AVATAR / VISUAL, SPIRIT FORM & QUOTE */}
+            {/* STEP 2: 2D SCENE CHARACTER BUILDER, PHOTOS & QUOTE */}
             {step === 2 && (
               <div className="space-y-5">
                 <div className="space-y-3">
                   <AvatarStudioPicker
-                    title="Primary Avatar / Visual"
+                    title="2D Character Stage, Photo, or Emblem"
                     selectedSrc={draft.portraitDataUrl}
                     curatedOptions={CURATED_PORTRAITS}
                     theme={activeTheme}
                     seedName={draft.displayName}
                     onSelectSrc={(src) => setDraft({ ...draft, portraitDataUrl: src })}
                     onUploadFile={(file) => void handleUploadImage(file, 'portrait')}
+                    enable2DStage
+                    defaultTab="stage2d"
                   />
 
                   {/* Poster Art Lab Filters */}
@@ -889,10 +892,10 @@ export function GuidedBuilder({
                   />
                 </div>
 
-                {/* Spirit Form / Secondary Emblem */}
+                {/* Crew Mascot / Secondary Visual */}
                 <div className="space-y-3 pt-4 border-t border-zinc-800">
                   <AvatarStudioPicker
-                    title="Spirit Form / Companion Emblem"
+                    title="Crew Mascot, Ride, or Secondary Visual"
                     selectedSrc={draft.animalForm.imageDataUrl}
                     curatedOptions={[...CURATED_ANIMALS, ...CURATED_PORTRAITS.slice(0, 3)]}
                     theme={activeTheme}
@@ -905,11 +908,13 @@ export function GuidedBuilder({
                     }
                     onUploadFile={(file) => void handleUploadImage(file, 'animal')}
                     allowNoImageOption={false}
+                    enable2DStage={false}
+                    defaultTab="gallery"
                   />
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1">
-                      <label className="text-xs text-zinc-400">Animal Name</label>
+                      <label className="text-xs text-zinc-400">Mascot / Sidekick / Ride Name</label>
                       <input
                         type="text"
                         maxLength={48}
@@ -941,7 +946,7 @@ export function GuidedBuilder({
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-xs text-zinc-400">Animal Lore Description</label>
+                    <label className="text-xs text-zinc-400">Short Note</label>
                     <textarea
                       rows={2}
                       maxLength={240}
@@ -982,34 +987,34 @@ export function GuidedBuilder({
                   onChange={(items) => setDraft({ ...draft, personalityTraits: items })}
                 />
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-zinc-800">
+                <div className="space-y-3 pt-3 border-t border-zinc-800">
                   <StringListEditor
-                    label="Strengths"
+                    label="Green Flags (Strengths)"
                     items={draft.strengths}
                     maxItems={8}
                     maxLen={100}
-                    placeholder="Add strength..."
+                    placeholder="Add real strength..."
                     onChange={(items) => setDraft({ ...draft, strengths: items })}
                   />
                   <StringListEditor
-                    label="Weaknesses"
+                    label="Quirks & Weaknesses"
                     items={draft.weaknesses}
                     maxItems={8}
                     maxLen={100}
-                    placeholder="Add weakness..."
+                    placeholder="Add funny quirk..."
                     onChange={(items) => setDraft({ ...draft, weaknesses: items })}
                   />
                 </div>
               </div>
             )}
 
-            {/* STEP 4: POWERS & REPUTATION */}
+            {/* STEP 4: REAL-WORLD SKILLS & STREET REP */}
             {step === 4 && (
               <div className="space-y-5">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-semibold text-zinc-200">
-                      Powers &amp; Social Superpowers ({draft.powers.length}/5)
+                      Trademarks &amp; Real Skills ({draft.powers.length}/5)
                     </label>
                     {draft.powers.length < 5 && (
                       <button
@@ -1019,14 +1024,18 @@ export function GuidedBuilder({
                             ...draft,
                             powers: [
                               ...draft.powers,
-                              { iconId: 'zap', title: 'New Power', description: 'What makes this ability iconic?' },
+                              {
+                                iconId: 'spray-can',
+                                title: 'New Trademark Skill',
+                                description: 'What are you genuinely known for in the crew?',
+                              },
                             ],
                           })
                         }
                         className="text-xs text-zinc-300 hover:text-white flex items-center gap-1"
                       >
                         <Plus className="w-3.5 h-3.5" />
-                        <span>Add Power</span>
+                        <span>Add Skill</span>
                       </button>
                     )}
                   </div>
@@ -1059,7 +1068,7 @@ export function GuidedBuilder({
                               next[idx] = { ...next[idx], title: e.target.value };
                               setDraft({ ...draft, powers: next });
                             }}
-                            placeholder="Power title"
+                            placeholder="Skill or habit title"
                             className="flex-1 bg-zinc-900 border border-zinc-800 rounded px-2.5 py-1 text-xs font-semibold text-white"
                           />
                           <button
@@ -1071,7 +1080,7 @@ export function GuidedBuilder({
                               })
                             }
                             className="p-1 text-zinc-500 hover:text-rose-400"
-                            aria-label="Remove power"
+                            aria-label="Remove skill"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -1177,7 +1186,7 @@ export function GuidedBuilder({
             {step === 6 && (
               <div className="space-y-5">
                 <IconTextListEditor
-                  label="Inventory (Everyday Carry)"
+                  label="Pocket Kit (Everyday Carry)"
                   items={draft.inventoryItems}
                   maxItems={6}
                   onChange={(items) => setDraft({ ...draft, inventoryItems: items })}
@@ -1208,22 +1217,22 @@ export function GuidedBuilder({
 
                 <div className="pt-3 border-t border-zinc-800 space-y-2.5">
                   <StringListEditor
-                    label="Character Summary Paragraphs"
+                    label="The Short Version (Bio Paragraphs)"
                     items={draft.summaryParagraphs}
                     maxItems={3}
                     maxLen={420}
-                    placeholder="Add summary paragraph..."
+                    placeholder="Add bio paragraph..."
                     onChange={(items) => setDraft({ ...draft, summaryParagraphs: items })}
                   />
                 </div>
 
                 <div className="pt-3 border-t border-zinc-800 space-y-3">
                   <label className="text-xs font-semibold text-zinc-200 block">
-                    Group / Server Lore Stats
+                    Community &amp; Crew Stats
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1">
-                      <label className="text-xs text-zinc-400">Classification</label>
+                      <label className="text-xs text-zinc-400">Community / Scene</label>
                       <input
                         type="text"
                         maxLength={64}
@@ -1238,7 +1247,7 @@ export function GuidedBuilder({
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-xs text-zinc-400">Threat / Chaos Level</label>
+                      <label className="text-xs text-zinc-400">Chaos Level</label>
                       <input
                         type="text"
                         maxLength={48}
@@ -1253,7 +1262,7 @@ export function GuidedBuilder({
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-xs text-zinc-400">Friendship Level</label>
+                      <label className="text-xs text-zinc-400">Crew Loyalty</label>
                       <input
                         type="text"
                         maxLength={64}

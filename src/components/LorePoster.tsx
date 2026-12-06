@@ -195,9 +195,9 @@ export function LorePoster({
                 className="p-3 border-b flex items-center justify-between gap-2"
               >
                 <span style={{ color: theme.textMuted }} className="font-medium shrink-0">
-                  Archetype
+                  Scene / Craft
                 </span>
-                <span className="font-semibold truncate">{data.archetype || 'Wanderer'}</span>
+                <span className="font-semibold truncate">{data.archetype || 'Creative'}</span>
               </div>
 
               <div
@@ -205,9 +205,9 @@ export function LorePoster({
                 className="p-3 border-b sm:border-b-0 sm:border-r flex items-center justify-between gap-2"
               >
                 <span style={{ color: theme.textMuted }} className="font-medium shrink-0">
-                  Alignment
+                  Crew Energy
                 </span>
-                <span className="font-semibold truncate">{data.alignment || 'Neutral'}</span>
+                <span className="font-semibold truncate">{data.alignment || 'Late-Night Regular'}</span>
               </div>
 
               <div className="p-3 flex items-center justify-between gap-2">
@@ -244,7 +244,7 @@ export function LorePoster({
                   style={{ color: theme.secondaryAccent, ...headerFontStyle }}
                   className="font-display text-xs font-bold tracking-[0.2em] uppercase"
                 >
-                  Symbols
+                  5 Passions
                 </span>
                 <span style={{ backgroundColor: theme.borderColor }} className="h-px flex-1" />
               </div>
@@ -314,7 +314,7 @@ export function LorePoster({
             </ul>
           </div>
 
-          {/* Powers */}
+          {/* Trademarks & Skills */}
           <div
             style={{
               borderColor: theme.borderColor,
@@ -328,7 +328,7 @@ export function LorePoster({
                 style={{ color: theme.secondaryAccent, ...headerFontStyle }}
                 className="font-display text-sm font-bold tracking-[0.14em] uppercase"
               >
-                Powers
+                Trademarks &amp; Skills
               </span>
               <span style={{ backgroundColor: theme.borderColor }} className="h-px flex-1" />
             </div>
@@ -362,7 +362,7 @@ export function LorePoster({
             </div>
           </div>
 
-          {/* Animal Form */}
+          {/* Crew Mascot / Vibe */}
           <div
             style={sectionHighlightStyle('animal')}
             className="md:col-span-3 py-5 md:pl-5 flex flex-col items-center text-center space-y-2.5"
@@ -373,7 +373,7 @@ export function LorePoster({
                 style={{ color: theme.secondaryAccent, ...headerFontStyle }}
                 className="font-display text-sm font-bold tracking-[0.14em] uppercase whitespace-nowrap"
               >
-                Animal Form
+                Crew Vibe
               </span>
               <span style={{ backgroundColor: theme.borderColor }} className="h-px flex-1" />
             </div>
@@ -458,7 +458,7 @@ export function LorePoster({
               style={{ color: theme.secondaryAccent, ...headerFontStyle }}
               className="font-display text-sm font-bold tracking-[0.14em] uppercase"
             >
-              Weaknesses
+              Quirks
             </h3>
             <ul className="space-y-1.5 text-xs">
               {data.weaknesses.map((item, idx) => (
@@ -542,7 +542,7 @@ export function LorePoster({
               style={{ color: theme.displayAccent, ...headerFontStyle }}
               className="font-display text-sm font-bold tracking-[0.14em] uppercase"
             >
-              Playlist Energy
+              On Rotation
             </h3>
             <div className="grid grid-cols-1 gap-1.5 text-xs">
               {data.playlistGenres.map((genre, idx) => (
@@ -597,7 +597,7 @@ export function LorePoster({
               style={{ color: theme.displayAccent, ...headerFontStyle }}
               className="font-display text-sm font-bold tracking-[0.14em] uppercase"
             >
-              Inventory
+              Pocket Kit
             </h3>
             <div className="space-y-2 text-xs">
               {data.inventoryItems.map((item, idx) => (
@@ -649,7 +649,7 @@ export function LorePoster({
                 style={{ color: theme.secondaryAccent, ...headerFontStyle }}
                 className="font-display text-sm font-bold tracking-[0.14em] uppercase"
               >
-                Character Summary
+                The Short Version
               </h3>
               {data.summaryParagraphs.map((para, idx) => (
                 <p key={idx} style={{ color: theme.textPrimary }} className="text-xs leading-relaxed">
@@ -671,14 +671,14 @@ export function LorePoster({
             </div>
           </div>
 
-          {/* Group / Server Stats */}
+          {/* Community & Crew Stats */}
           <div
             style={sectionHighlightStyle('stats')}
             className="md:col-span-5 py-5 md:pl-5 space-y-2 text-xs"
           >
             <div className="flex items-center justify-between gap-3">
               <span style={{ color: theme.textMuted }} className="uppercase tracking-wider">
-                Classification
+                Community
               </span>
               <span style={{ color: theme.displayAccent }} className="font-semibold text-right">
                 {data.dossierStats.classification}
@@ -686,7 +686,7 @@ export function LorePoster({
             </div>
             <div className="flex items-center justify-between gap-3">
               <span style={{ color: theme.textMuted }} className="uppercase tracking-wider">
-                Threat Level
+                Chaos Level
               </span>
               <span style={{ color: theme.secondaryAccent }} className="font-semibold text-right">
                 {data.dossierStats.threatLevel}
@@ -694,7 +694,7 @@ export function LorePoster({
             </div>
             <div className="flex items-center justify-between gap-3">
               <span style={{ color: theme.textMuted }} className="uppercase tracking-wider">
-                Friendship
+                Crew Loyalty
               </span>
               <span style={{ color: theme.displayAccent }} className="font-semibold text-right">
                 {data.dossierStats.friendshipLevel}

@@ -294,12 +294,12 @@ app.post('/api/ai/suggest-copy', async (req: Request, res: Response) => {
   try {
     const response = await ai.models.generateContent({
       model: 'gemini-4-hydrogen',
-      contents: `Create witty, specific, memorable personal RPG dossier copy for a friend-group intro card.
+      contents: `Write gritty, funny, grounded "unprofessional online resume" card copy for real-world creative & subculture friends (people into graffiti, smoking, video editing, nightlife/stage performance, gaming, adrenaline/drifting, flow arts, festivals, and tight-knit online communities).
 Person name: ${displayName}
 Selected visual theme: ${themeName}
 User's rough vibe/interests: ${vibesText}
 
-Keep every item punchy, grounded, observational, and fun for friends to read (avoid generic fantasy cliches unless playful). Match the structure of an intro poster: epithet, archetype, alignment, quote, personality intro + 5 traits, 4 powers (short title + 1-sentence description), animal form (name, 3 dot-separated vibe words, 1-sentence blurb), 5 strengths, 4 weaknesses, reputation quote + note, 3 late-night 4 AM activities, 4 music genres + soundtrack blurb, 4 sensory scents, 4 pocket inventory items + short notebook note, 2 short summary paragraphs, server/group stats, and a closing footer quote.`,
+CRITICAL: Do NOT invent fantasy magic spells, medieval RPG powers, wizards, or mana. Keep "powers" strictly real-world trademarks, street/creative skills, or funny crew habits (e.g. "Frame-Accurate Premiere Cuts at 3 AM", "Rolling Clean in a Moving Car", "Reading Festival Crowd Flow"). Match this structure cleanly: epithet (short real-world lane/role), archetype (craft/scene), alignment (crew role like Late-Night Regular / Host / Silent Builder / Chaos Catalyst), quote, personality intro + 5 traits, 4 trademarks/real-world skills (short title + 1-sentence description), crew mascot/vibe (name, 3 dot-separated vibe words, 1-sentence blurb), 5 strengths, 4 relatable quirks/weaknesses, reputation quote + note, 3 late-night 2 AM/3 AM activities, 4 music genres + soundtrack blurb, 4 sensory scents, 4 pocket carry items + short note, 2 short summary paragraphs, community/chaos/loyalty stats, and a closing footer quote.`,
       config: {
         thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
         responseMimeType: 'application/json',
