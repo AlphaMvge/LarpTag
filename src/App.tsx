@@ -11,13 +11,14 @@ import { PlusModal } from './components/PlusModal';
 import {
   CARD_THEMES,
   createBlankCardDraft,
+  getThemeById,
 } from './data/themes';
 import { sanitizeSlug } from './lib/firebase';
 import type { PersonaCardData, PlusStatus } from './types/card';
 
 type RouteState =
   | { view: 'home' }
-  | { view: 'create'; themeId?: string }
+  | { view: 'create'; themeId?: string; remixCard?: PersonaCardData }
   | { view: 'explore' }
   | { view: 'card'; cardId: string }
   | { view: 'edit'; card: PersonaCardData; editCode: string };
@@ -66,7 +67,8 @@ export default function App() {
   const [checkoutBannerPass, setCheckoutBannerPass] = useState<string | null>(null);
 
   // Showcase Selected Palette State
-  const [heroThemeId, setHeroThemeId] = useState(CARD_THEMES[0].id);
+  const [heroThemeId, setHeroThemeId] = useState(CARD_THEMES[2]?.id || CARD_THEMES[0].id);
+  const activeShellTheme = getThemeById(heroThemeId);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -178,20 +180,55 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      <div className="min-h-screen bg-[#0b0d10] text-zinc-100 flex flex-col">
+      <div className="min-h-screen bg-[#08090d] text-zinc-100 flex flex-col relative overflow-x-hidden bg-studio-grid">
+        {/* Theme-Reactive Ambient Glows */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+        >
+          <div
+            style={{
+              background: `radial-gradient(60% 50% at 15% 0%, ${activeShellTheme.displayAccent}22, transparent 70%)`,
+            }}
+            className="absolute -top-24 -left-24 w-[720px] h-[520px] transition-all duration-700"
+          />
+          <div
+            style={{
+              background: `radial-gradient(55% 50% at 85% 10%, ${activeShellTheme.secondaryAccent}20, transparent 70%)`,
+            }}
+            className="absolute top-0 -right-24 w-[680px] h-[520px] transition-all duration-700"
+          />
+        </div>
+
         {/* Strict 3-Zone Top Bar Contract */}
-        <header className="border-b border-zinc-800/90 bg-[#0b0d10]/95 backdrop-blur sticky top-0 z-40">
+        <header className="border-b border-white/10 bg-[#08090d]/80 backdrop-blur-xl sticky top-0 z-40">
           <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
-            {/* Zone 1: Single-element Brand Wordmark */}
+            {/* Zone 1: Brand Wordmark with Live Theme Accent */}
             <a
               href="/"
               onClick={(e) => {
                 e.preventDefault();
                 navigate({ view: 'home' }, '/');
               }}
-              className="font-display text-lg font-extrabold tracking-tight text-white whitespace-nowrap shrink-0"
+              className="flex items-center gap-2.5 font-display text-lg font-extrabold tracking-tight text-white whitespace-nowrap shrink-0"
             >
-              LarpTag
+              <span
+                style={{
+                  background: `linear-gradient(135deg, ${activeShellTheme.displayAccent}, ${activeShellTheme.secondaryAccent})`,
+                }}
+                className="w-3 h-3 rounded-sm shadow-sm transition-all duration-500"
+              />
+              <span>LarpTag</span>
+              <span
+                style={{
+                  color: activeShellTheme.displayAccent,
+                  borderColor: `${activeShellTheme.displayAccent}44`,
+                  backgroundColor: `${activeShellTheme.displayAccent}14`,
+                }}
+                className="hidden sm:inline-block text-[10px] font-mono-code uppercase tracking-wider px-1.5 py-0.5 rounded border"
+              >
+                Crew Pass
+              </span>
             </a>
 
             {/* Zone 2: 5 Clean Single-Line Nav Links */}
@@ -247,7 +284,11 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => navigate({ view: 'create', themeId: heroThemeId }, '/create')}
-                className="px-4 py-2 text-xs font-semibold rounded-lg bg-white text-zinc-950 hover:bg-zinc-200 transition-colors whitespace-nowrap shrink-0"
+                style={{
+                  background: `linear-gradient(135deg, ${activeShellTheme.displayAccent}, ${activeShellTheme.secondaryAccent})`,
+                  color: activeShellTheme.accentContrastText,
+                }}
+                className="px-4 py-2 text-xs font-bold rounded-lg shadow-lg hover:brightness-110 transition-all whitespace-nowrap shrink-0"
               >
                 Creator Studio
               </button>
@@ -295,10 +336,10 @@ export default function App() {
               plusStatus={plusStatus}
               selectedThemeId={heroThemeId}
               onSelectThemeId={setHeroThemeId}
-              onOpenCreator={(themeId) => {
+              onOpenCreator={(themeId, remixCard) => {
                 const targetTheme = themeId || heroThemeId;
                 navigate(
-                  { view: 'create', themeId: targetTheme },
+                  { view: 'create', themeId: targetTheme, remixCard },
                   targetTheme ? `/create?theme=${targetTheme}` : '/create',
                 );
               }}
@@ -309,8 +350,17 @@ export default function App() {
 
           {route.view === 'create' && (
             <GuidedBuilder
-              key={`create-${route.themeId || 'default'}`}
-              initialData={createBlankCardDraft(route.themeId || heroThemeId)}
+              key={`create-${route.themeId || 'default'}-${route.remixCard?.cardId || 'blank'}`}
+              initialData={
+                route.remixCard
+                  ? {
+                      ...route.remixCard,
+                      cardId: '',
+                      themeId: route.themeId || route.remixCard.themeId,
+                      isListed: false,
+                    }
+                  : createBlankCardDraft(route.themeId || heroThemeId)
+              }
               mode="create"
               plusStatus={plusStatus}
               onOpenPlus={() => setPlusModalOpen(true)}
@@ -335,6 +385,12 @@ export default function App() {
           {route.view === 'explore' && (
             <CommunityGallery
               onOpenCard={(id) => navigate({ view: 'card', cardId: id }, `/card/${id}`)}
+              onRemixCard={(card) =>
+                navigate(
+                  { view: 'create', themeId: card.themeId, remixCard: card },
+                  `/create?theme=${card.themeId}`,
+                )
+              }
               onStartCreate={(themeId) =>
                 navigate(
                   { view: 'create', themeId },
@@ -352,8 +408,8 @@ export default function App() {
               onStartEdit={(card, editCode) =>
                 navigate({ view: 'edit', card, editCode }, `/card/${card.cardId}`)
               }
-              onRemixTheme={(themeId) =>
-                navigate({ view: 'create', themeId }, `/create?theme=${themeId}`)
+              onRemixTheme={(themeId, remixCard) =>
+                navigate({ view: 'create', themeId, remixCard }, `/create?theme=${themeId}`)
               }
               onStartCreate={() => navigate({ view: 'create' }, '/create')}
               onToast={showToast}

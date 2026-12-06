@@ -199,8 +199,14 @@ export function HeroForge2DStage({ theme, onApplyImageDataUrl }: HeroForge2DStag
       {/* Interactive 2D Stage Viewport + HeroForge-style Layer Controls */}
       <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
         {/* Left Live 2D Stage Canvas */}
-        <div className="sm:col-span-5 space-y-2">
-          <div className="rounded-lg overflow-hidden border border-zinc-800 bg-zinc-950">
+        <div className="sm:col-span-5 space-y-2.5">
+          <div
+            style={{
+              borderColor: `${theme.displayAccent}66`,
+              boxShadow: `0 0 28px -8px ${theme.displayAccent}44`,
+            }}
+            className="rounded-xl overflow-hidden border bg-zinc-950 transition-all"
+          >
             <canvas
               ref={canvasRef}
               width={270}
@@ -214,17 +220,21 @@ export function HeroForge2DStage({ theme, onApplyImageDataUrl }: HeroForge2DStag
               const dataUrl = renderStage2DDataUrl(config, theme);
               if (dataUrl) onApplyImageDataUrl(dataUrl);
             }}
-            className="w-full py-2 px-3 rounded-lg bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+            style={{
+              background: `linear-gradient(135deg, ${theme.displayAccent}, ${theme.secondaryAccent})`,
+              color: theme.accentContrastText,
+            }}
+            className="w-full py-2.5 px-3 rounded-xl hover:brightness-110 text-xs font-bold flex items-center justify-center gap-1.5 transition-all whitespace-nowrap shadow"
           >
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Sync 2D Scene to Card</span>
+            <span>Sync 2D Scene to Pass</span>
           </button>
         </div>
 
         {/* Right Layer Tabs + Swatch/Part Picker */}
         <div className="sm:col-span-7 space-y-3">
           {/* Category Tabs */}
-          <div className="grid grid-cols-5 gap-1 p-1 bg-zinc-950 border border-zinc-800 rounded-lg">
+          <div className="grid grid-cols-5 gap-1 p-1 bg-zinc-950 border border-white/10 rounded-xl">
             {CATEGORY_TABS.map(({ id, label, Icon }) => {
               const active = activeTab === id;
               return (
@@ -232,10 +242,18 @@ export function HeroForge2DStage({ theme, onApplyImageDataUrl }: HeroForge2DStag
                   key={id}
                   type="button"
                   onClick={() => setActiveTab(id)}
-                  className={`py-1.5 px-1 rounded text-[10px] font-medium flex flex-col items-center gap-0.5 transition-colors ${
+                  style={
                     active
-                      ? 'bg-white text-zinc-950 font-semibold'
-                      : 'text-zinc-400 hover:text-white'
+                      ? {
+                          backgroundColor: theme.displayAccent,
+                          color: theme.accentContrastText,
+                        }
+                      : undefined
+                  }
+                  className={`py-1.5 px-1 rounded-lg text-[10px] font-medium flex flex-col items-center gap-0.5 transition-all ${
+                    active
+                      ? 'font-bold shadow'
+                      : 'text-zinc-400 hover:text-white hover:bg-white/5'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />

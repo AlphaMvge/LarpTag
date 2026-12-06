@@ -22,7 +22,7 @@ interface HomeShowcaseProps {
   plusStatus: PlusStatus;
   selectedThemeId: string;
   onSelectThemeId: (themeId: string) => void;
-  onOpenCreator: (themeId?: string) => void;
+  onOpenCreator: (themeId?: string, remixCard?: PersonaCardData) => void;
   onOpenExplore: () => void;
   onOpenPlus: () => void;
 }
@@ -133,31 +133,86 @@ export function HomeShowcase({
   return (
     <div className="space-y-24 pb-24">
       {/* SECTION 1: HERO SHOWCASE */}
-      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 pt-10 lg:pt-14 space-y-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 pt-8 lg:pt-12 space-y-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* Left Editorial Proposition */}
-          <div className="lg:col-span-5 flex flex-col justify-between gap-8">
+          <div className="lg:col-span-5 flex flex-col justify-between gap-7">
             <div className="space-y-5">
-              <div className="text-xs font-medium text-zinc-400">
-                Unprofessional Online Resumes &middot; 2D Stage Builder &middot; One-Page Share Cards
+              <div
+                style={{
+                  borderColor: `${activeTheme.displayAccent}44`,
+                  backgroundColor: `${activeTheme.displayAccent}14`,
+                  color: activeTheme.displayAccent,
+                }}
+                className="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-xs font-semibold tracking-wide"
+              >
+                <span
+                  style={{ backgroundColor: activeTheme.displayAccent }}
+                  className="w-2 h-2 rounded-full animate-pulse"
+                />
+                <span>2D Character Stage &middot; Crew Pass &middot; IRL QR Share</span>
               </div>
 
-              <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.06] text-balance">
-                A digital resume and 2D stage for your real-world crew.
+              <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.05] text-balance">
+                Your real-world crew pass,{' '}
+                <span
+                  style={{
+                    backgroundImage: `linear-gradient(120deg, ${activeTheme.displayAccent}, ${activeTheme.secondaryAccent})`,
+                  }}
+                  className="bg-clip-text text-transparent"
+                >
+                  built in living color.
+                </span>
               </h1>
 
-              <p className="text-base text-zinc-400 leading-relaxed max-w-xl">
-                Skip stiff corporate bios and fake magic spells. Build a 2D character scene in a
-                HeroForge-style stage picker, document what you actually love—from graffiti, video
-                edits, and gaming to flow arts, drifting, smoke breaks, and late-night shifts—and
-                share it on one living page.
+              <p className="text-base text-zinc-300 leading-relaxed max-w-xl">
+                Ditch stiff corporate bios and fake magic spells. Build a 2D character scene in a
+                HeroForge-style stage, pack in your actual craft, pocket kit, late-night rotation,
+                and crew energy, and carry one scannable link or 4K poster anywhere.
               </p>
+
+              {/* Quick Theme Swatch Strip */}
+              <div className="space-y-2 pt-1">
+                <div className="text-[11px] font-mono-code uppercase tracking-wider text-zinc-400">
+                  Live Studio Palette: <span className="text-white">{activeTheme.name}</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {CARD_THEMES.map((t) => {
+                    const active = t.id === selectedThemeId;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        title={t.name}
+                        onClick={() => onSelectThemeId(t.id)}
+                        style={{
+                          borderColor: active ? t.displayAccent : 'rgba(255,255,255,0.12)',
+                          boxShadow: active ? `0 0 14px ${t.displayAccent}55` : 'none',
+                        }}
+                        className={`p-1 rounded-lg border transition-all ${
+                          active ? 'scale-110 bg-white/10' : 'bg-zinc-900/70 hover:scale-105'
+                        }`}
+                      >
+                        <div className="flex h-4 w-8 rounded overflow-hidden">
+                          <span style={{ backgroundColor: t.displayAccent }} className="flex-1" />
+                          <span style={{ backgroundColor: t.secondaryAccent }} className="flex-1" />
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <button
                   type="button"
                   onClick={() => onOpenCreator(selectedThemeId)}
-                  className="px-5 py-3 text-sm font-semibold rounded-lg bg-white text-zinc-950 hover:bg-zinc-200 transition-colors flex items-center gap-2 whitespace-nowrap shrink-0"
+                  style={{
+                    background: `linear-gradient(135deg, ${activeTheme.displayAccent}, ${activeTheme.secondaryAccent})`,
+                    color: activeTheme.accentContrastText,
+                    boxShadow: `0 8px 28px -6px ${activeTheme.displayAccent}66`,
+                  }}
+                  className="px-5 py-3 text-sm font-bold rounded-xl hover:brightness-110 transition-all flex items-center gap-2 whitespace-nowrap shrink-0"
                 >
                   <span>Open Creator Studio</span>
                   <ArrowRight className="w-4 h-4" />
@@ -165,10 +220,21 @@ export function HomeShowcase({
 
                 <button
                   type="button"
-                  onClick={onOpenExplore}
-                  className="px-4 py-3 text-sm font-medium rounded-lg border border-zinc-800 bg-zinc-950 text-zinc-200 hover:bg-zinc-900 transition-colors whitespace-nowrap shrink-0"
+                  onClick={() => onOpenCreator(selectedThemeId, livePreviewCard)}
+                  style={{
+                    borderColor: `${activeTheme.displayAccent}55`,
+                  }}
+                  className="px-4 py-3 text-sm font-semibold rounded-xl border bg-zinc-900/80 text-white hover:bg-zinc-800 transition-colors whitespace-nowrap shrink-0"
                 >
-                  Browse Community
+                  Remix This Pass
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onOpenExplore}
+                  className="px-4 py-3 text-sm font-medium rounded-xl border border-white/10 bg-white/5 text-zinc-200 hover:bg-white/10 transition-colors whitespace-nowrap shrink-0"
+                >
+                  Community
                 </button>
 
                 <PWAInstallButton />
@@ -176,73 +242,120 @@ export function HomeShowcase({
             </div>
 
             {/* Orientation Callout */}
-            <div className="border border-zinc-800 bg-zinc-950 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div
+              style={{
+                borderColor: `${activeTheme.secondaryAccent}40`,
+                background: `linear-gradient(135deg, ${activeTheme.canvasBg}cc, rgba(14,17,23,0.9))`,
+              }}
+              className="border rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            >
               <div className="space-y-1">
-                <div className="text-xs font-semibold text-zinc-200">
+                <div className="text-xs font-semibold text-white">
                   Zero Fantasy Fluff. 100% Real Community.
                 </div>
                 <p className="text-xs text-zinc-400 leading-relaxed">
-                  See how crews use LarpTag below, or jump into the 2D Stage &amp; Resume Studio.
+                  Swap archetypes on the right, test fonts below, or flash your QR pass at meetups.
                 </p>
               </div>
               <a
                 href="#use-cases"
-                className="text-xs font-semibold text-amber-300 hover:text-amber-200 transition-colors whitespace-nowrap shrink-0"
+                style={{ color: activeTheme.displayAccent }}
+                className="text-xs font-semibold hover:underline transition-colors whitespace-nowrap shrink-0"
               >
                 See scenes &darr;
               </a>
             </div>
           </div>
 
-          {/* Right Dominant Editorial Visual Anchor */}
-          <div className="lg:col-span-7 flex flex-col">
-            <div className="relative flex-1 min-h-[340px] lg:min-h-[460px] rounded-xl overflow-hidden border border-zinc-800 bg-zinc-950">
-              <ResilientPhoto
-                src="/src/assets/images/hero_subculture_tags_1796566717989.jpg"
-                alt="Printed creator profile cards, paint markers, 35mm Leica camera, studio headphones, brass lighter, and tablet displaying a 2D character tag"
-                fallbackLabel="LarpTag Subculture Dossier Studio"
-                className="lg:h-full"
-              />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-5 sm:p-6">
-                <div className="text-xs font-medium text-zinc-300">
-                  2D Character World &middot; Real Trademarks &middot; Pocket Kit &middot; 120+ Fonts
-                </div>
-                <div className="text-sm sm:text-base font-semibold text-white mt-1">
-                  Customize your 2D backdrop, stance, headwear, fit, and held gear—saved right onto one shareable card.
-                </div>
+          {/* Right Interactive Live Pass Sandbox */}
+          <div className="lg:col-span-7 flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {SAMPLE_TEMPLATES.map((tpl, idx) => {
+                  const active = previewTemplateIdx === idx;
+                  return (
+                    <button
+                      key={tpl.id}
+                      type="button"
+                      onClick={() => {
+                        setPreviewTemplateIdx(idx);
+                        onSelectThemeId(tpl.data.themeId);
+                      }}
+                      style={
+                        active
+                          ? {
+                              backgroundColor: activeTheme.displayAccent,
+                              color: activeTheme.accentContrastText,
+                            }
+                          : undefined
+                      }
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
+                        active
+                          ? 'shadow-md'
+                          : 'bg-white/5 text-zinc-300 border border-white/10 hover:bg-white/10'
+                      }`}
+                    >
+                      {tpl.label}
+                    </button>
+                  );
+                })}
               </div>
+              <span className="text-[11px] font-mono-code text-zinc-400">
+                Interactive Preview
+              </span>
+            </div>
+
+            <div
+              style={{
+                boxShadow: `0 24px 64px -20px ${activeTheme.displayAccent}40`,
+              }}
+              className="rounded-2xl transition-shadow duration-500"
+            >
+              <LorePoster
+                data={livePreviewCard}
+                showAttributionFooter={!plusStatus.active}
+                compact
+              />
             </div>
           </div>
         </div>
 
         {/* Full-Width 4-Column Capability Strip */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 border-t border-b border-zinc-800/90 py-6">
-          <div className="space-y-1">
-            <div className="text-xs font-mono-code text-zinc-400 tabular-nums">01 / 2D Stage</div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 border-t border-b border-white/10 py-6">
+          <div className="space-y-1.5 p-3 rounded-xl bg-white/[0.02] border border-white/5">
+            <div style={{ color: activeTheme.displayAccent }} className="text-xs font-mono-code tabular-nums font-bold">
+              01 / 2D Stage
+            </div>
             <div className="text-sm font-semibold text-white">HeroForge-Style 2D Builder</div>
             <p className="text-xs text-zinc-400 leading-relaxed">
               Mix rooftops, canyon switchbacks, edit suites, outfits, masks, spray cans, LED poi, or real photos.
             </p>
           </div>
-          <div className="space-y-1">
-            <div className="text-xs font-mono-code text-zinc-400 tabular-nums">02 / Real Resume</div>
-            <div className="text-sm font-semibold text-white">Built for Your Actual Life</div>
+          <div className="space-y-1.5 p-3 rounded-xl bg-white/[0.02] border border-white/5">
+            <div style={{ color: activeTheme.secondaryAccent }} className="text-xs font-mono-code tabular-nums font-bold">
+              02 / Real Pass
+            </div>
+            <div className="text-sm font-semibold text-white">Built for Your Actual Crew</div>
             <p className="text-xs text-zinc-400 leading-relaxed">
-              Highlight genuine skills, 2 AM routines, playlists, pocket carry, and street rep—no fake spells.
+              Highlight genuine skills, 2 AM routines, playlists, pocket carry, and street rep with zero fluff.
             </p>
           </div>
-          <div className="space-y-1">
-            <div className="text-xs font-mono-code text-zinc-400 tabular-nums">03 / Typography</div>
+          <div className="space-y-1.5 p-3 rounded-xl bg-white/[0.02] border border-white/5">
+            <div style={{ color: activeTheme.displayAccent }} className="text-xs font-mono-code tabular-nums font-bold">
+              03 / Typography
+            </div>
             <div className="text-sm font-semibold text-white">120+ Coding &amp; Display Fonts</div>
             <p className="text-xs text-zinc-400 leading-relaxed">
               Pair 16 expressive display headers with over 100 ultra-legible programming and mono body fonts.
             </p>
           </div>
-          <div className="space-y-1">
-            <div className="text-xs font-mono-code text-zinc-400 tabular-nums">04 / One Page</div>
-            <div className="text-sm font-semibold text-white">Instant Link + Offline App</div>
+          <div className="space-y-1.5 p-3 rounded-xl bg-white/[0.02] border border-white/5">
+            <div style={{ color: activeTheme.secondaryAccent }} className="text-xs font-mono-code tabular-nums font-bold">
+              04 / IRL + Web
+            </div>
+            <div className="text-sm font-semibold text-white">QR Swap Pass + Offline App</div>
             <p className="text-xs text-zinc-400 leading-relaxed">
-              Save directly to the cloud with a private edit code, export a PNG poster, or install offline.
+              Save to the cloud with a private edit code, flash a scannable QR pass IRL, or export a 4K PNG.
             </p>
           </div>
         </div>
@@ -271,24 +384,37 @@ export function HomeShowcase({
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          {USE_CASES.map((item) => (
+          {USE_CASES.map((item) => {
+            const cardTheme = getThemeById(item.themeId);
+            return (
             <div
               key={item.id}
-              className={`${item.spanClass} border border-zinc-800 bg-zinc-950 rounded-xl overflow-hidden flex flex-col justify-between`}
+              style={{
+                borderColor: `${cardTheme.displayAccent}33`,
+              }}
+              className={`${item.spanClass} border bg-zinc-950/90 rounded-2xl overflow-hidden flex flex-col justify-between hover:border-white/25 transition-all`}
             >
-              <div className="h-56 sm:h-64 overflow-hidden border-b border-zinc-800 bg-zinc-900">
+              <div className="h-56 sm:h-64 overflow-hidden border-b border-white/10 bg-zinc-900 relative">
                 <ResilientPhoto
                   src={item.image}
                   alt={item.imageAlt}
                   fallbackLabel={item.title}
                 />
+                <div
+                  style={{
+                    backgroundColor: cardTheme.displayAccent,
+                    color: cardTheme.accentContrastText,
+                  }}
+                  className="absolute top-3 left-3 px-2.5 py-1 rounded-md text-[11px] font-mono-code font-bold shadow"
+                >
+                  {item.index} &middot; {cardTheme.name}
+                </div>
               </div>
 
               <div className="p-6 flex-1 flex flex-col justify-between gap-5">
                 <div className="space-y-2">
-                  <div className="text-xs text-zinc-400">
-                    <span className="font-mono-code text-zinc-300 tabular-nums">{item.index}.</span>{' '}
-                    <span>{item.audience}</span>
+                  <div style={{ color: cardTheme.secondaryAccent }} className="text-xs font-medium">
+                    {item.audience}
                   </div>
                   <h3 className="font-display text-xl font-bold text-white tracking-tight">
                     {item.title}
@@ -296,14 +422,21 @@ export function HomeShowcase({
                   <p className="text-sm text-zinc-400 leading-relaxed">{item.description}</p>
                 </div>
 
-                <div className="pt-2 border-t border-zinc-900 flex items-center justify-between">
-                  <span className="text-xs text-zinc-500">
-                    Paired palette: {getThemeById(item.themeId).name}
-                  </span>
+                <div className="pt-3 border-t border-white/10 flex items-center justify-between">
+                  <div className="flex items-center gap-1.5">
+                    {cardTheme.swatches.slice(0, 4).map((hex, idx) => (
+                      <span
+                        key={idx}
+                        style={{ backgroundColor: hex }}
+                        className="w-3 h-3 rounded-full border border-white/15"
+                      />
+                    ))}
+                  </div>
                   <button
                     type="button"
                     onClick={() => onOpenCreator(item.themeId)}
-                    className="text-xs font-semibold text-white hover:text-amber-300 transition-colors flex items-center gap-1.5 whitespace-nowrap"
+                    style={{ color: cardTheme.displayAccent }}
+                    className="text-xs font-bold hover:brightness-125 transition-all flex items-center gap-1.5 whitespace-nowrap"
                   >
                     <span>{item.cta}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -311,7 +444,8 @@ export function HomeShowcase({
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
 
           {/* 04: Interactive Typography & 2D Stage Control Specimen */}
           <div className="lg:col-span-7 border border-zinc-800 bg-zinc-950 rounded-xl p-6 flex flex-col justify-between gap-6">
@@ -520,7 +654,11 @@ export function HomeShowcase({
               <button
                 type="button"
                 onClick={() => onOpenCreator(selectedThemeId)}
-                className="w-full py-3 px-4 rounded-lg bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-semibold transition-colors flex items-center justify-center gap-2 whitespace-nowrap"
+                style={{
+                  background: `linear-gradient(135deg, ${activeTheme.displayAccent}, ${activeTheme.secondaryAccent})`,
+                  color: activeTheme.accentContrastText,
+                }}
+                className="w-full py-3 px-4 rounded-xl hover:brightness-110 text-xs font-bold transition-all flex items-center justify-center gap-2 whitespace-nowrap shadow-lg"
               >
                 <span>Create With {activeTheme.name}</span>
                 <ArrowRight className="w-4 h-4" />

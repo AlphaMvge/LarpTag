@@ -44,13 +44,13 @@ interface GuidedBuilderProps {
 }
 
 const STEPS = [
-  { id: 1, title: 'Theme & Intro', sectionKey: 'identity' },
-  { id: 2, title: '2D Stage & Fit', sectionKey: 'portrait' },
-  { id: 3, title: 'Vibe & Quirks', sectionKey: 'personality' },
-  { id: 4, title: 'Skills & Street Rep', sectionKey: 'powers' },
-  { id: 5, title: 'Off-Clock & Taste', sectionKey: 'latenight' },
-  { id: 6, title: 'Pocket Kit & Stats', sectionKey: 'inventory' },
-  { id: 7, title: 'Save & Share', sectionKey: null },
+  { id: 1, label: 'Look & Bio', title: 'Theme & Identity', sectionKey: 'identity' },
+  { id: 2, label: '2D Stage', title: '2D Stage & Portrait', sectionKey: 'portrait' },
+  { id: 3, label: 'Vibe', title: 'Vibe & Quirks', sectionKey: 'personality' },
+  { id: 4, label: 'Skills', title: 'Skills & Street Rep', sectionKey: 'powers' },
+  { id: 5, label: 'Taste', title: 'Off-Clock & Taste', sectionKey: 'latenight' },
+  { id: 6, label: 'Kit & Stats', title: 'Pocket Kit & Stats', sectionKey: 'inventory' },
+  { id: 7, label: 'Publish', title: 'Save & Share Pass', sectionKey: null },
 ] as const;
 
 const CREW_ENERGY_OPTIONS = [
@@ -459,9 +459,13 @@ export function GuidedBuilder({
           <button
             type="button"
             onClick={() => setStep(7)}
-            className="px-4 py-2 text-xs font-semibold rounded-lg bg-white text-zinc-950 hover:bg-zinc-200 transition-colors whitespace-nowrap"
+            style={{
+              background: `linear-gradient(135deg, ${activeTheme.displayAccent}, ${activeTheme.secondaryAccent})`,
+              color: activeTheme.accentContrastText,
+            }}
+            className="px-4 py-2 text-xs font-bold rounded-lg hover:brightness-110 transition-all whitespace-nowrap shadow"
           >
-            {mode === 'edit' ? 'Review & Save' : 'Finish & Save'}
+            {mode === 'edit' ? 'Review & Save' : 'Publish Pass'}
           </button>
         </div>
       </div>
@@ -529,7 +533,7 @@ export function GuidedBuilder({
             mobilePane === 'editor' ? 'bg-white text-zinc-950' : 'text-zinc-400 hover:text-white'
           }`}
         >
-          Guided Prompts ({step}/7)
+          Studio Editor ({currentStepMeta.label})
         </button>
         <button
           type="button"
@@ -544,29 +548,39 @@ export function GuidedBuilder({
 
       {/* Main Split Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* LEFT: 7-Step Guided Wizard */}
+        {/* LEFT: Freeform Tabbed Studio */}
         <div
-          className={`lg:col-span-5 space-y-5 ${
+          className={`lg:col-span-5 space-y-4 ${
             mobilePane === 'preview' ? 'hidden lg:block' : 'block'
           }`}
         >
-          {/* Step Tabs */}
-          <div className="grid grid-cols-7 gap-1 bg-zinc-900/90 p-1 rounded-lg border border-zinc-800">
-            {STEPS.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => setStep(s.id)}
-                title={s.title}
-                className={`py-2 px-1 rounded-md text-center transition-colors ${
-                  step === s.id
-                    ? 'bg-white text-zinc-950 font-bold'
-                    : 'text-zinc-400 hover:text-white hover:bg-zinc-800/70'
-                }`}
-              >
-                <span className="text-xs font-mono-code block">{s.id}</span>
-              </button>
-            ))}
+          {/* Freeform Studio Tabs */}
+          <div className="flex flex-wrap gap-1.5 bg-zinc-900/90 p-1.5 rounded-xl border border-white/10">
+            {STEPS.map((s) => {
+              const active = step === s.id;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setStep(s.id)}
+                  style={
+                    active
+                      ? {
+                          background: `linear-gradient(135deg, ${activeTheme.displayAccent}, ${activeTheme.secondaryAccent})`,
+                          color: activeTheme.accentContrastText,
+                        }
+                      : undefined
+                  }
+                  className={`px-3 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap flex-1 min-w-[88px] text-center ${
+                    active
+                      ? 'shadow-md font-bold'
+                      : 'text-zinc-300 hover:text-white hover:bg-white/5'
+                  }`}
+                >
+                  {s.label}
+                </button>
+              );
+            })}
           </div>
 
           {hasRestorableOfflineDraft && (
@@ -593,31 +607,34 @@ export function GuidedBuilder({
             </div>
           )}
 
-          {/* Step Body Container */}
-          <div className="border border-zinc-800 bg-zinc-950 rounded-xl p-5 space-y-5">
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
+          {/* Studio Panel Container */}
+          <div
+            style={{ borderColor: `${activeTheme.displayAccent}33` }}
+            className="border bg-zinc-950/95 rounded-2xl p-5 space-y-5"
+          >
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div>
-                <div className="text-[11px] font-mono-code text-zinc-400">STEP {step} OF 7</div>
+                <div
+                  style={{ color: activeTheme.displayAccent }}
+                  className="text-[11px] font-mono-code uppercase tracking-wider font-bold"
+                >
+                  Freeform Studio &middot; {activeTheme.name}
+                </div>
                 <h2 className="font-display text-lg font-bold text-white">{currentStepMeta.title}</h2>
               </div>
-              <div className="flex items-center gap-2">
+              {step !== 7 && (
                 <button
                   type="button"
-                  disabled={step <= 1}
-                  onClick={() => setStep((s) => Math.max(1, s - 1))}
-                  className="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-800 text-zinc-300 hover:text-white disabled:opacity-35"
+                  onClick={() => setStep(7)}
+                  style={{
+                    borderColor: `${activeTheme.displayAccent}55`,
+                    color: activeTheme.displayAccent,
+                  }}
+                  className="px-3 py-1.5 text-xs font-semibold rounded-lg border bg-white/5 hover:bg-white/10 transition-colors whitespace-nowrap"
                 >
-                  Back
+                  Jump to Publish &rarr;
                 </button>
-                <button
-                  type="button"
-                  disabled={step >= 7}
-                  onClick={() => setStep((s) => Math.min(7, s + 1))}
-                  className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-zinc-800 text-white hover:bg-zinc-700 disabled:opacity-35"
-                >
-                  Next
-                </button>
-              </div>
+              )}
             </div>
 
             {/* STEP 1: THEME & IDENTITY */}
